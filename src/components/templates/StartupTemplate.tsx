@@ -55,8 +55,8 @@ export default function StartupTemplate({ theme }: Props) {
       </div>
 
       {/* ── HERO: Centered + product screenshot ──────────────────────── */}
-      <section className="px-6 pt-24 pb-16 text-center">
-        <div className="max-w-3xl mx-auto">
+      <section className="px-6 pt-24 pb-16 text-left">
+        <div className="max-w-3xl">
           <motion.span
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -86,7 +86,7 @@ export default function StartupTemplate({ theme }: Props) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: dur, ease, delay: stagger(2) }}
-            className="mt-5 text-base leading-relaxed max-w-xl mx-auto"
+            className="mt-5 text-base leading-relaxed max-w-xl"
             style={{ color: alpha(c.foreground, 0.55) }}
           >
             {theme.content.hero.subheadline}
@@ -96,7 +96,7 @@ export default function StartupTemplate({ theme }: Props) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: dur, ease, delay: stagger(3) }}
-            className="mt-8 flex items-center justify-center gap-3"
+            className="mt-8 flex items-center justify-start gap-3"
           >
             <button
               className="h-11 px-7 text-sm font-bold tracking-tight transition-all active:scale-[0.97]"

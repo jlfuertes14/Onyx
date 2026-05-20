@@ -64,7 +64,7 @@ export default function RestaurantTemplate({ theme }: Props) {
           className="absolute inset-0"
           style={{ background: `linear-gradient(to top, ${c.background} 0%, ${alpha(c.background, 0.3)} 50%, transparent 100%)` }}
         />
-        <div className="absolute bottom-0 left-0 w-full p-8 md:p-12">
+        <div className="absolute z-10 bottom-0 left-0 w-full p-8 md:p-12">
           <motion.span
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -118,7 +118,7 @@ export default function RestaurantTemplate({ theme }: Props) {
                 <div className="relative overflow-hidden mb-3" style={{ borderRadius: r, aspectRatio: i === 0 ? "1/1" : "4/3" }}>
                   <GenerativePlaceholder
                     colors={c} variant="landscape" seed={i * 41 + 5}
-                    keyword={theme.content.imageKeywords?.products?.[i]}
+                    keyword={theme.content.imageKeywords?.products?.[i] || dish.title}
                     className="w-full h-full group-hover:scale-[1.04] transition-transform duration-500"
                   />
                 </div>

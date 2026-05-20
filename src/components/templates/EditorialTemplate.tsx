@@ -84,7 +84,7 @@ export default function EditorialTemplate({ theme }: Props) {
               background: `linear-gradient(to top, ${c.background} 0%, ${alpha(c.background, 0.6)} 40%, transparent 70%)`,
             }}
           />
-          <div className="absolute bottom-0 left-0 w-full p-8 md:p-12">
+          <div className="absolute z-10 bottom-0 left-0 w-full p-8 md:p-12">
             <div className="max-w-3xl">
               <span
                 className="text-[10px] font-bold uppercase tracking-[0.2em] px-2.5 py-1 mb-4 inline-block"
@@ -158,7 +158,7 @@ export default function EditorialTemplate({ theme }: Props) {
                       colors={c}
                       variant={isWide ? "landscape" : "abstract"}
                       seed={i * 29 + 7}
-                      keyword={theme.content.imageKeywords?.products?.[i]}
+                      keyword={theme.content.imageKeywords?.products?.[i] || article.title}
                       className="w-full h-full group-hover:scale-[1.03] transition-transform duration-500"
                     />
                   </div>

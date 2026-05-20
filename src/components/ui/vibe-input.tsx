@@ -2,9 +2,9 @@
 
 import React, { useState, useRef, KeyboardEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, ArrowRight, Loader2 } from "lucide-react";
+import { Sparkles, ArrowRight, Loader2, MessageSquarePlus } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { generateTheme } from "@/lib/ai/generate-theme";
+import { generateTheme, refineTheme } from "@/lib/ai/generate-theme";
 import { useThemeStore } from "@/lib/theme/store";
 
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
@@ -17,7 +17,7 @@ const EXAMPLE_VIBES = [
 ];
 
 export default function VibeInput({ compact = false }: { compact?: boolean }) {
-  const { isForging, setIsForging, setTheme, vibe: storeVibe, setVibe: setStoreVibe } = useThemeStore();
+  const { theme, isForging, setIsForging, setTheme, vibe: storeVibe, setVibe: setStoreVibe, addMessage, conversationHistory } = useThemeStore();
   const [vibe, setVibe] = useState(storeVibe);
   const [isFocused, setIsFocused] = useState(false);
   const [exampleIdx, setExampleIdx] = useState(0);
@@ -25,23 +25,34 @@ export default function VibeInput({ compact = false }: { compact?: boolean }) {
 
   // Sync from store when it changes (e.g. landing page sets it)
   React.useEffect(() => {
-    setVibe(storeVibe);
+    // Only sync if the input is empty or matches store, otherwise we might overwrite user typing
+    if (!vibe) setVibe(storeVibe);
   }, [storeVibe]);
 
   const handleVibeChange = (newVibe: string) => {
     setVibe(newVibe);
-    setStoreVibe(newVibe);
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
     if (!vibe.trim() || isForging) return;
 
-    setStoreVibe(vibe);
+    const currentVibe = vibe;
+    if (!theme) setStoreVibe(vibe);
     setIsForging(true);
+    addMessage({ role: "user", content: currentVibe });
+    
     try {
-      const theme = await generateTheme(vibe);
-      setTheme(theme);
+      if (theme) {
+        const refinedTheme = await refineTheme(theme, conversationHistory, currentVibe);
+        setTheme(refinedTheme);
+        addMessage({ role: "model", content: "Refined theme." });
+        setVibe(""); // Clear for next refinement
+      } else {
+        const newTheme = await generateTheme(currentVibe);
+        setTheme(newTheme);
+        addMessage({ role: "model", content: "Generated theme." });
+      }
     } catch (error) {
       console.error(error);
     } finally {

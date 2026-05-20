@@ -23,7 +23,7 @@
 // store.ts — add
 conversationHistory: { role: "user" | "model"; content: string }[];
 
-// prompts.ts — add REFINE_PROMPT
+// prompts.ts — add REFINE_PROMPT                                                                                                                                                                                       
 export const REFINE_PROMPT = `
 You are refining an existing design system. 
 Current theme: {{CURRENT_THEME_JSON}}
@@ -82,60 +82,34 @@ activePage: string; // "home" | "about" | "contact" etc.
 
 ---
 
-## Priority 2 — Auth & Persistence
+## Priority 2 — Offline-First Persistence & URL State Sharing
 
-### 🔐 Authentication (Google + GitHub)
+### 💾 LocalStorage Design Vault
 
-**Stack recommendation**: `next-auth` v5 (Auth.js) — officially supports Next.js App Router with server actions.
+**What**: A fully client-side design library using `localStorage` to save, load, and delete the user's forged designs. This gives users immediate persistence without requiring databases or authentication.
 
-**Why both Google AND GitHub**:
-- Google → designers, non-devs, marketers
-- GitHub → developers (who will copy the TSX code)
-
-**Setup**:
-```bash
-npm install next-auth@beta
-```
-
-```ts
-// auth.ts
-import NextAuth from "next-auth"
-import Google from "next-auth/providers/google"
-import GitHub from "next-auth/providers/github"
-
-export const { handlers, signIn, signOut, auth } = NextAuth({
-  providers: [Google, GitHub],
-})
-```
-
-**What auth unlocks**:
-- Saved designs library (user's forge history)
-- Prompt history & iterative sessions
-- Shareable design URLs (`onyx.app/d/abc123`)
-- Usage limits (unauthenticated = 3 forges/day, authenticated = unlimited)
-
-**Database**: Neon Postgres (serverless) + Drizzle ORM. Single `designs` table:
-```sql
-CREATE TABLE designs (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  vibe TEXT NOT NULL,
-  theme JSONB NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT now()
-);
-```
+**Features**:
+- **Design History**: Automatically saves successful forge sessions to a local history array.
+- **My Vault**: Let users manually click "Bookmark" or "Save to Vault" to pin their favorite designs.
+- **Visual Cards**: A local gallery component showing color chips, theme name, and template type.
+- **Instant Restore**: Click a card to immediately load that theme state back into the active preview and token editor.
 
 ---
 
-### 💾 Saved Designs Gallery
+### 🔗 URL-Compressed State Sharing
 
-**What**: A `/gallery` or `/my-designs` page showing all the user's forged designs as cards with the theme name, colors, and template type as a visual chip.
+**What**: A way to share designs by encoding the entire `DesignTheme` state directly in the URL query string or hash (e.g., `/preview?theme=eJytV...`). The page loads entirely serverless and client-side, making sharing instant and free.
 
-**Features**:
-- Click to reload a saved design into the forge
-- Delete / rename
-- Share (make public link)
-- Fork someone else's shared design
+**How it works**:
+1. User clicks "Share Link".
+2. The application stringifies the `DesignTheme` JSON, compresses it using a lightweight utility like `lz-string` or the browser's native `CompressionStream` (GZIP/Deflate), and encodes it as safe Base64.
+3. Copies the link to the user's clipboard.
+4. When another user visits the URL, the client decodes and decompresses the state, restoring the exact preview instantly.
+
+**Benefits**:
+- Zero database cost, infinite scale.
+- Bookmarkable URLs.
+- Instant forking (users just edit the decoded theme and copy the new URL).
 
 ---
 
@@ -169,7 +143,7 @@ CREATE TABLE designs (
 #### Option A — Vercel (Recommended for MVP)
 - **Zero config**: Push to GitHub → auto-deploy
 - **Edge functions**: `generateTheme` as an Edge Function (faster cold starts than Node.js)
-- **Environment variables**: `GEMINI_API_KEY`, `NEXTAUTH_SECRET`, `DATABASE_URL` via Vercel dashboard
+- **Environment variables**: `GEMINI_API_KEY` (no database or auth secrets needed!)
 - **Cost at launch**: Free tier is sufficient for early users (~100k requests/month)
 - **Domain**: `onyx.app` or `useonyxdesign.com`
 
@@ -196,10 +170,9 @@ vercel --prod
 - Not recommended until product-market fit is established
 
 #### Recommended launch sequence:
-1. **Today**: Deploy on Vercel (free)
-2. **At 1,000 users**: Add Neon DB + auth
-3. **At 10,000 users**: Evaluate Cloudflare for cost or upgrade Vercel plan
-4. **At 50,000 users**: Add Redis caching for common prompts (e.g., "restaurant page" always returns similar tokens)
+1. **Today**: Deploy on Vercel (free, client-only persistence)
+2. **At 10,000 users**: Evaluate Cloudflare Pages + Workers for edge hosting to minimize compute cost
+3. **At 50,000 users**: Add Redis caching for common prompts (e.g., "restaurant page" always returns similar tokens) to save LLM usage cost
 
 ---
 
@@ -221,11 +194,29 @@ A side panel where users can tweak individual tokens after forging:
 - Radius slider (sharp → rounded → pill)
 - Live preview update on each change (no AI call needed)
 
-### 📤 Shareable URLs
-`/design/[id]` — publicly viewable design pages.
-- OG image generated server-side using `@vercel/og` from the theme tokens
-- Social share buttons
-- "Fork this design" CTA
+### 🧠 AI-Powered Design Critic & Auditor
+
+**What**: A design review feature where the user can click "Criticize" or "Audit" to get professional design feedback.
+- Gemini acts as an expert UI/UX auditor.
+- Analyzes color contrast against WCAG 2.2 standards (checks text contrast dynamically).
+- Provides feedback on font pairings, layout density, and brand consistency.
+- Recommends quick visual fixes (e.g. "Increase contrast of secondary copy by darkening primary from #aaa to #222").
+
+---
+
+### ✍️ AI Copywriting Refinement Panel
+
+**What**: Let users select or highlight text sections in the live preview and rewrite them on the fly.
+- Side drawer prompts the user to select a block of text.
+- Options to: "make it brutalist", "simplify", "corporate friendly", or "punchy tagline".
+- Instantly replaces the text in the theme state using a quick, cheap LLM call.
+
+---
+
+### 🎨 Brand-Kit Presets & Palette Lock
+
+**What**: A section where users can select curated color palette templates (e.g., Cyberpunk, Industrial Brutalist, Nordic Minimalist) to pre-seed the forge.
+- **Palette Lock**: Let users lock certain colors (e.g., a specific brand green `#00ff88`) so that when they run "Iterative Prompting / Design Refinement", the AI knows it *must* keep that color constant and only change secondary aesthetics.
 
 ### 🔢 Usage Analytics
 Track which templates are most forged, which prompts are most common, what refinement patterns exist. Use PostHog (free tier) for event tracking.
@@ -269,7 +260,7 @@ One Gemini call, three outputs.
 
 | Tier | Price | Features |
 |---|---|---|
-| **Free** | $0 | 5 forges/day, watermark on export, all templates |
-| **Pro** | $12/mo | Unlimited forges, code export, saved designs, iterative prompting |
-| **Team** | $49/mo | Shared design library, collaboration, multi-page preview |
-| **Agency** | Custom | White-label, API access, custom template creation |
+| **Free** | $0 | 5 forges/day, standard single-file code exports, 5 vault slots |
+| **Pro** | $12/mo | Unlimited forges, unlimited local vault storage, Next.js boilerplate zip exports, AI Design Critic |
+| **Team** | $49/mo | Multi-page preview generation, Figma tokens JSON export, custom template builder |
+| **Agency** | Custom | White-label developer portals, dedicated hosting presets, API access |

@@ -41,13 +41,14 @@ function getApiKey(): string | null {
 export async function searchPexelsImage(
   query: string,
   orientation: "landscape" | "portrait" | "square" = "landscape",
-  perPage = 1
+  perPage = 15,
+  seed = 0
 ): Promise<PexelsPhoto | null> {
   const key = getApiKey();
   if (!key) return null;
 
   // Check cache first
-  const cacheKey = `${query}:${orientation}`;
+  const cacheKey = `${query}:${orientation}:${seed}`;
   if (imageCache.has(cacheKey)) return imageCache.get(cacheKey) ?? null;
 
   try {
@@ -69,12 +70,70 @@ export async function searchPexelsImage(
     }
 
     const data: PexelsSearchResponse = await res.json();
-    const photo = data.photos[0] ?? null;
+    if (data.photos.length === 0) {
+      imageCache.set(cacheKey, null);
+      return null;
+    }
+    
+    const photo = data.photos[seed % data.photos.length] ?? null;
     imageCache.set(cacheKey, photo);
     return photo;
   } catch (err) {
     console.warn("[Pexels] Fetch failed:", err);
     imageCache.set(cacheKey, null);
+    return null;
+  }
+}
+
+interface PexelsVideo {
+  id: number;
+  video_files: {
+    link: string;
+    quality: "hd" | "sd";
+    file_type: string;
+  }[];
+}
+
+interface PexelsVideoSearchResponse {
+  videos: PexelsVideo[];
+}
+
+/**
+ * Search Pexels for a video matching a keyword.
+ * Returns the video URL or null if unavailable.
+ */
+export async function searchPexelsVideo(
+  query: string,
+  perPage = 5,
+  seed = 0
+): Promise<string | null> {
+  const key = getApiKey();
+  if (!key) return null;
+
+  try {
+    const params = new URLSearchParams({
+      query,
+      per_page: String(perPage),
+    });
+
+    const res = await fetch(`https://api.pexels.com/videos/search?${params}`, {
+      headers: { Authorization: key },
+    });
+
+    if (!res.ok) {
+      console.warn(`[Pexels Video] \${res.status} for query "\${query}"`);
+      return null;
+    }
+
+    const data: PexelsVideoSearchResponse = await res.json();
+    if (data.videos.length === 0) return null;
+    
+    const video = data.videos[seed % data.videos.length];
+    // Find HD file if possible
+    const file = video.video_files.find(f => f.quality === "hd") || video.video_files[0];
+    return file?.link || null;
+  } catch (err) {
+    console.warn("[Pexels Video] Fetch failed:", err);
     return null;
   }
 }

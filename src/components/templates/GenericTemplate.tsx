@@ -69,7 +69,7 @@ function HeroSection({ theme, ease }: { theme: DesignTheme; ease: [number, numbe
         style={{ background: `linear-gradient(to right, ${theme.colors.background}ee 0%, ${theme.colors.background}88 50%, transparent 100%)` }} />
       <div className="absolute bottom-0 left-0 w-full h-1/3 pointer-events-none"
         style={{ background: `linear-gradient(to top, ${theme.colors.background}, transparent)` }} />
-      <div className="relative max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+      <div className="relative max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center z-10">
         <div className="space-y-6">
           <motion.span
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}

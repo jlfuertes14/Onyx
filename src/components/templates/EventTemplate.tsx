@@ -37,7 +37,7 @@ export default function EventTemplate({ theme }: Props) {
       <section className="relative overflow-hidden" style={{ height: "clamp(420px, 65vh, 640px)" }}>
         <GenerativePlaceholder colors={c} variant="hero" seed={88} keyword={theme.content.imageKeywords?.hero} className="absolute inset-0" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(to top, ${c.background} 10%, ${alpha(c.background, 0.6)} 50%, ${alpha(c.background, 0.2)} 100%)` }} />
-        <div className="relative h-full flex flex-col justify-end p-8 md:p-12 max-w-4xl">
+        <div className="relative z-10 h-full flex flex-col justify-end p-8 md:p-12 max-w-4xl">
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease }}
             className="inline-flex items-center gap-2 mb-4">
             <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: c.primary }} />

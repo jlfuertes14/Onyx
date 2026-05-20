@@ -38,7 +38,7 @@ export default function RealEstateTemplate({ theme }: Props) {
       <section className="relative overflow-hidden" style={{ height: "clamp(380px, 55vh, 560px)" }}>
         <GenerativePlaceholder colors={c} variant="hero" seed={21} keyword={theme.content.imageKeywords?.hero} className="absolute inset-0" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(to top, ${c.background} 5%, ${alpha(c.background, 0.5)} 50%, ${alpha(c.background, 0.3)} 100%)` }} />
-        <div className="relative h-full flex flex-col items-center justify-center px-6 text-center">
+        <div className="relative z-10 h-full flex flex-col items-center justify-center px-6 text-center">
           <motion.span initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease }}
             className="text-[10px] font-bold uppercase tracking-[0.3em] mb-3" style={{ color: c.primary }}>{theme.content.hero.badge}</motion.span>
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease, delay: stagger(1) }}
@@ -82,7 +82,7 @@ export default function RealEstateTemplate({ theme }: Props) {
                 transition={{ duration: dur, ease, delay: stagger(i, 0.07) }} className="group cursor-pointer">
                 <div className="relative overflow-hidden mb-3" style={{ borderRadius: r, aspectRatio: "16/10" }}>
                   <GenerativePlaceholder colors={c} variant="landscape" seed={i * 31 + 9}
-                    keyword={theme.content.imageKeywords?.products?.[i]} className="w-full h-full group-hover:scale-[1.03] transition-transform duration-500" />
+                    keyword={theme.content.imageKeywords?.products?.[i] || listing.title} className="w-full h-full group-hover:scale-[1.03] transition-transform duration-500" />
                   <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1"
                     style={{ backgroundColor: c.primary, color: c.background, borderRadius: r }}>{listing.metric}</span>
                 </div>

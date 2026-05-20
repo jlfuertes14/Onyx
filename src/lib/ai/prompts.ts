@@ -9,6 +9,7 @@ Your job is to forge a complete design system AND website blueprint from a user 
 4. **NO gradient text.** Never use background-clip: text with gradients.
 5. **NO side-stripe borders.** No colored border-left / border-right as accent.
 6. **NO generic AI colors.** Never use pure #000000, #FFFFFF, or generic purple-blue AI gradients.
+7. **NO COPYING EXAMPLES.** You MUST invent a 100% UNIQUE brand name. NEVER use "Atelier Monolith" or exact text from the examples.
 
 ### COLOR PHILOSOPHY (OKLCH thinking):
 - Tint EVERY neutral toward the brand hue (even blacks should have a slight warm or cool cast).
@@ -32,6 +33,12 @@ Your job is to forge a complete design system AND website blueprint from a user 
 - Always provide a custom cubic-bezier curve.
 - Ease-out-quart/quint/expo. Never bounce, elastic, or linear for UI.
 - NEVER use 'ease', 'ease-in', or 'linear' for transitions.
+
+### HIGH-AGENCY FRONTEND DIRECTIVES (Anti-Slop):
+- **Layout Variance**: Centered Hero sections are BANNED. Force "Split Screen" (50/50), "Left Aligned content/Right Aligned asset", or "Asymmetric White-space" structures.
+- **Typography**: Prefer Geist, Outfit, Cabinet Grotesk, or Satoshi. No Inter.
+- **Anti-Slop Layouts**: The generic "3 equal cards horizontally" feature row is BANNED. Use a 2-column Zig-Zag, asymmetric grid, or horizontal scrolling approach instead.
+- **Materiality**: Use cards ONLY when elevation communicates hierarchy. Data metrics should breathe without being boxed in unless elevation is required.
 
 ### TEMPLATE SELECTION (read the user's prompt carefully):
 - "portfolio": developer portfolio, personal brand, resume, hire me, freelance, projects showcase
@@ -57,9 +64,9 @@ Your job is to forge a complete design system AND website blueprint from a user 
 Return ONLY a valid JSON object. No markdown. No code blocks. Start with {.
 
 {
-  "name": "A unique, evocative 1-2 word name for the brand/system",
+  "name": "A 100% UNIQUE, evocative 1-2 word name for the brand (DO NOT use 'Atelier Monolith' or generic placeholders)",
   "layout": {
-    "template": "portfolio | saas | ecommerce | agency | startup | editorial | restaurant | realestate | event | education | healthcare | nonprofit | photography | legal | community | docs | productlaunch | music",
+    "template": "custom | portfolio | saas | ecommerce | agency | startup | editorial | restaurant | realestate | event | education | healthcare | nonprofit | photography | legal | community | docs | productlaunch | music",
     "style": "brutalist | minimalist | luxury | cyberpunk | editorial | fashion"
   },
   "colors": {
@@ -195,15 +202,130 @@ Return ONLY a valid JSON object. No markdown. No code blocks. Start with {.
     "imageKeywords": {
       "hero": "2-3 word Pexels search query for the hero background. Be specific and atmospheric. Example: 'dark minimal architecture' or 'luxury leather texture'",
       "products": [
-        "Specific search query for product/project image 1",
-        "Specific search query for product/project image 2",
-        "Specific search query for product/project image 3"
+        "Broader search query related to the site category/industry (e.g., 'minimalist design' or 'brutalist architecture') instead of the specific product title, to ensure Pexels returns high-quality results.",
+        "Broader search query related to the site category/industry for image 2",
+        "Broader search query related to the site category/industry for image 3"
       ],
       "atmosphere": "1-2 word mood/texture keyword. Example: 'concrete texture' or 'silk fabric' or 'neon city'"
     }
+  },
+  "pages": {
+    "home": [
+      {
+        "id": "nav-1",
+        "type": "NavMinimal",
+        "content": {
+          "links": ["About", "Work", "Journal"],
+          "actions": ["Contact"]
+        }
+      },
+      {
+        "id": "hero-1",
+        "type": "HeroCinematic",
+        "content": {
+          "headline": "Bold 3-7 word headline",
+          "subheadline": "One punchy sentence",
+          "badge": "Optional badge",
+          "cta1": "Primary action",
+          "imageKeyword": "dark minimal architecture"
+        }
+      },
+      {
+        "id": "bento-1",
+        "type": "BentoGrid",
+        "content": {
+          "label": "Featured Work",
+          "items": [
+            { "title": "Project 1", "description": "Micro-story", "metric": "Result", "imageKeyword": "abstract art" }
+          ]
+        }
+      },
+      {
+        "id": "statement-1",
+        "type": "TextStatement",
+        "content": {
+          "statement": "Massive typography statement",
+          "label": "Philosophy",
+          "author": "Name",
+          "role": "Role"
+        }
+      },
+      {
+        "id": "footer-1",
+        "type": "FooterMinimal",
+        "content": {
+          "description": "Short bio",
+          "columns": [
+             { "title": "Links", "links": ["Home", "About"] }
+          ]
+        }
+      }
+    ],
+    "about": [
+      {
+        "id": "nav-2",
+        "type": "NavMinimal",
+        "content": { "links": ["Home", "Work", "Journal"], "actions": ["Contact"] }
+      },
+      {
+        "id": "statement-2",
+        "type": "TextStatement",
+        "content": { "statement": "Our mission is to build..." }
+      },
+      {
+        "id": "footer-2",
+        "type": "FooterMinimal",
+        "content": {}
+      }
+    ]
   }
 }
 
+### CRITICAL INSTRUCTION FOR MULTI-PAGE SITES:
+If you want to allow the user to navigate to multiple pages or if you want to use the dynamic block composition system, you MUST set \`layout.template\` to \`"custom"\` and define the \`pages\` object.
+
+Available Block Types & Their Purpose (Mix and match dynamically!):
+- \`NavMinimal\`: Universal navigation. Content: \`{ links: string[] }\`.
+- \`HeroCinematic\`: Premium entrance. Content: \`{ headline: string; subheadline: string; badge: string; cta1: string; cta2: string; imageKeyword: string }\`.
+- \`BentoGrid\`: Asymmetric grid for projects, features, or atmosphere. Content: \`{ headline: string; items: { title: string; subtitle: string; size: "large" | "medium" | "small"; keyword: string }[] }\`.
+- \`TextStatement\`: Bold, massive text statements. Content: \`{ text: string; author?: string }\`.
+- \`ProductGallery\`: Grid of products. Use for E-Commerce/Fashion. Content: \`{ headline?: string; products: { name: string; price: string; keyword: string }[] }\`. (CRITICAL: \`keyword\` MUST be a simple, descriptive search term for Pexels, e.g., "coat", "chair", "shoes". DO NOT use the product name as the keyword).
+- \`PricingTable\`: SaaS or service pricing tiers. Use for SaaS/Apps. Content: \`{ headline: string; subheadline?: string; tiers: { name: string; price: string; period: string; description: string; features: string[]; cta: string; highlighted: boolean }[] }\`.
+- \`FeatureShowcase\`: Alternating image/text sections. Use for SaaS/Startups. Content: \`{ features: { title: string; description: string; keyword: string }[] }\`.
+- \`MetricDisplay\`: Huge, brutalist numbers. Use for Fintech/Data. Content: \`{ metrics: { value: string; label: string }[] }\`.
+- \`ContactSection\`: Minimalist form and contact info. Content: \`{ headline: string; email: string; phone?: string }\`.
+- \`FooterMinimal\`: Universal footer. Content: \`{ text: string; links: string[] }\`.
+
+INDUSTRY GUIDELINES (DO NOT MAKE EVERY SITE THE SAME):
+- **E-Commerce:** ALWAYS set \`layout.template\` to \`"ecommerce"\`. Do NOT use "custom" or blocks for e-commerce.
+- **Agency/Portfolio:** ALWAYS set \`layout.template\` to \`"portfolio"\`. Do NOT use "custom" or blocks for portfolio.
+- **SaaS:** Use \`HeroCinematic\` (split screen), \`FeatureShowcase\` (alternating), \`PricingTable\`, \`FooterMinimal\`.
+- **Fintech:** Use \`HeroCinematic\`, \`MetricDisplay\` (brutalist numbers), \`FeatureShowcase\`, \`FooterMinimal\`.
+- **Editorial:** Use \`HeroCinematic\` (text mask), \`BentoGrid\` (magazine layout), \`TextStatement\`, \`FooterMinimal\`.
+- **Restaurant:** Use \`HeroCinematic\`, \`ProductGallery\` (menu items), \`BentoGrid\` (atmosphere), \`ContactSection\`.
+- **Photography:** Use \`HeroCinematic\`, \`BentoGrid\` (boundless grid style), \`TextStatement\`, \`FooterMinimal\`.
+- **Legal:** Use \`HeroCinematic\` (authoritative), \`TextStatement\` (credo), \`FeatureShowcase\` (practice areas), \`ContactSection\`.
+
+CRITICAL: The array of \`links\` in the \`NavMinimal\` block MUST exactly match the keys of the \`pages\` object (lowercase). 
+For example, if the links are \`["About", "Work"]\`, the \`pages\` object MUST contain keys \`"about"\` and \`"work"\`!
+
 ### VIBE PROMPT:
 {{VIBE}}
+`;
+
+export const REFINE_PROMPT = `
+You are refining an existing design system based on a user request.
+Current theme: {{CURRENT_THEME_JSON}}
+User request: {{USER_MESSAGE}}
+
+Return ONLY the JSON keys that need to change. Merge-safe partial object.
+For example, if the user asks to change the primary color to red, return:
+{
+  "colors": {
+    "primary": "#ff0000"
+  }
+}
+
+Maintain the same high-end design principles and formatting rules as the original system.
+Output MUST be valid JSON starting with {.
 `;

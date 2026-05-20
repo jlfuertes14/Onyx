@@ -37,7 +37,7 @@ export default function MusicTemplate({ theme }: Props) {
       <section className="relative overflow-hidden" style={{ height: "clamp(450px, 70vh, 700px)" }}>
         <GenerativePlaceholder colors={c} variant="hero" seed={13} keyword={theme.content.imageKeywords?.hero} className="absolute inset-0" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(to top, ${c.background} 5%, ${alpha(c.background, 0.4)} 40%, ${alpha(c.background, 0.1)} 100%)` }} />
-        <div className="relative h-full flex flex-col justify-end p-8 md:p-12">
+        <div className="relative z-10 h-full flex flex-col justify-end p-8 md:p-12">
           <motion.span initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease }}
             className="text-[10px] font-bold uppercase tracking-[0.3em] mb-3" style={{ color: c.primary }}>{theme.content.hero.badge}</motion.span>
           <motion.h1 initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease, delay: stagger(1) }}
@@ -63,7 +63,7 @@ export default function MusicTemplate({ theme }: Props) {
           <div className="grid grid-cols-1 md:grid-cols-5 gap-8 items-start">
             <div className="md:col-span-2">
               <div className="relative overflow-hidden" style={{ borderRadius: r, aspectRatio: "1/1" }}>
-                <GenerativePlaceholder colors={c} variant="abstract" seed={44} keyword={theme.content.imageKeywords?.products?.[0]}
+                <GenerativePlaceholder colors={c} variant="abstract" seed={44} keyword={theme.content.imageKeywords?.products?.[0] || tracks[0]?.title}
                   className="w-full h-full" />
               </div>
             </div>

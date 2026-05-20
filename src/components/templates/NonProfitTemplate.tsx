@@ -2,7 +2,7 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { DesignTheme } from "@/lib/theme/store";
+import { DesignTheme, useThemeStore } from "@/lib/theme/store";
 import { parseEasing, stagger, alpha } from "@/lib/theme/utils";
 import GenerativePlaceholder from "@/components/ui/GenerativePlaceholder";
 
@@ -10,6 +10,7 @@ interface Props { theme: DesignTheme; }
 
 export default function NonProfitTemplate({ theme }: Props) {
   const ease = parseEasing(theme.motion.easing);
+  const { currentPage } = useThemeStore();
   const dur = theme.motion.duration.standard / 1000;
   const c = theme.colors;
   const r = theme.aesthetics.radius;
@@ -34,7 +35,7 @@ export default function NonProfitTemplate({ theme }: Props) {
       <section className="relative overflow-hidden" style={{ height: "clamp(400px, 60vh, 600px)" }}>
         <GenerativePlaceholder colors={c} variant="hero" seed={31} keyword={theme.content.imageKeywords?.hero} className="absolute inset-0" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(to top, ${c.background} 10%, ${alpha(c.background, 0.5)} 50%, ${alpha(c.background, 0.2)} 100%)` }} />
-        <div className="relative h-full flex flex-col justify-end p-8 md:p-12 max-w-3xl">
+        <div className="relative z-10 h-full flex flex-col justify-end p-8 md:p-12 max-w-3xl">
           <motion.span initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease }}
             className="text-[10px] font-bold uppercase tracking-[0.25em] mb-3" style={{ color: c.primary }}>{theme.content.hero.badge}</motion.span>
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease, delay: stagger(1) }}
@@ -68,8 +69,38 @@ export default function NonProfitTemplate({ theme }: Props) {
         </div>
       </section>
 
-      {/* ── PROGRAMS ──────────────────────────────────────────────────── */}
+      {/* ── HOW YOU CAN HELP ────────────────────────────────────────── */}
       <section className="px-8 py-20" style={{ backgroundColor: c.background }}>
+        <div className="max-w-5xl mx-auto text-center">
+          <span className="text-[10px] font-bold uppercase tracking-[0.25em]" style={{ color: c.primary }}>Get Involved</span>
+          <h2 className="text-2xl font-black tracking-tight mt-2 mb-10" style={{ fontFamily: theme.typography.headingFont }}>How You Can Help</h2>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-left">
+            {[
+              { title: "Donate", desc: "Support our cause financially to help us reach more people." },
+              { title: "Volunteer", desc: "Give your time and skills to make a direct impact." },
+              { title: "Share", desc: "Spread the word about our mission to your network." }
+            ].map((item, i) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: dur, ease, delay: i * 0.1 }}
+                className="p-6 rounded-xl border"
+                style={{ backgroundColor: c.surface, borderColor: c.border, borderRadius: r }}
+              >
+                <h3 className="text-lg font-bold mb-2" style={{ fontFamily: theme.typography.headingFont, color: c.foreground }}>{item.title}</h3>
+                <p className="text-sm leading-[1.7]" style={{ color: alpha(c.foreground, 0.5) }}>{item.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── PROGRAMS ──────────────────────────────────────────────────── */}
+      {currentPage !== "home" && (
+        <section className="px-8 py-20" style={{ backgroundColor: c.background }}>
         <div className="max-w-5xl mx-auto">
           <h2 className="text-2xl font-black tracking-tight text-center mb-10" style={{ fontFamily: theme.typography.headingFont }}>Our Programs</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -78,7 +109,7 @@ export default function NonProfitTemplate({ theme }: Props) {
                 transition={{ duration: dur, ease, delay: stagger(i, 0.07) }} className="group cursor-pointer">
                 <div className="relative overflow-hidden mb-4" style={{ borderRadius: r, aspectRatio: "16/10" }}>
                   <GenerativePlaceholder colors={c} variant="landscape" seed={i * 23 + 3}
-                    keyword={theme.content.imageKeywords?.products?.[i]} className="w-full h-full group-hover:scale-[1.03] transition-transform duration-500" />
+                    keyword={theme.content.imageKeywords?.products?.[i] || prog.title} className="w-full h-full group-hover:scale-[1.03] transition-transform duration-500" />
                 </div>
                 <h3 className="text-base font-bold tracking-tight" style={{ fontFamily: theme.typography.headingFont }}>{prog.title}</h3>
                 <p className="text-xs mt-1 leading-relaxed" style={{ color: alpha(c.foreground, 0.45) }}>{prog.description}</p>
@@ -87,6 +118,7 @@ export default function NonProfitTemplate({ theme }: Props) {
           </div>
         </div>
       </section>
+      )}
 
       {/* ── STORY QUOTE ───────────────────────────────────────────────── */}
       {theme.content.testimonials?.[0] && (

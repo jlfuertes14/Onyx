@@ -55,20 +55,49 @@ const NoiseSVG = () => {
 
 // ─── Pexels Image Overlay ─────────────────────────────────────────────────────
 
-function PexelsOverlay({ keyword, orientation = "landscape" }: { keyword: string; orientation?: "landscape" | "portrait" }) {
+function PexelsOverlay({ keyword, variant = "abstract", orientation = "landscape", seed = 0 }: { keyword?: string; variant?: Variant; orientation?: "landscape" | "portrait"; seed?: number }) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [photographer, setPhotographer] = useState<string>("");
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    if (!keyword || !hasPexelsKey()) return;
-
+    const defaultKeywords: Record<Variant, string> = {
+      hero: "architecture",
+      product: "product",
+      landscape: "landscape",
+      abstract: "abstract",
+      portrait: "portrait",
+      editorial: "magazine",
+    };
     let cancelled = false;
-    searchPexelsImage(keyword, orientation).then(photo => {
-      if (cancelled || !photo) return;
-      setImageUrl(getPexelsUrl(photo, "large"));
-      setPhotographer(photo.photographer);
-    });
+
+    const fetchImage = async () => {
+      const query = keyword || defaultKeywords[variant] || "abstract";
+      console.log("[PexelsOverlay] Fetching image for query:", query);
+      if (!hasPexelsKey()) {
+        console.log("[PexelsOverlay] No Pexels key found in environment!");
+        return;
+      }
+
+      let photo = await searchPexelsImage(query, orientation, 15, seed);
+      console.log("[PexelsOverlay] Initial search success:", !!photo);
+      if (cancelled) return;
+
+      if (!photo && keyword) {
+        const fallbackQuery = defaultKeywords[variant] || "abstract";
+        console.log("[PexelsOverlay] Specific keyword failed. Trying fallback:", fallbackQuery);
+        photo = await searchPexelsImage(fallbackQuery, orientation, 15, seed);
+        console.log("[PexelsOverlay] Fallback search success:", !!photo);
+        if (cancelled) return;
+      }
+
+      if (photo) {
+        setImageUrl(getPexelsUrl(photo, "large"));
+        setPhotographer(photo.photographer);
+      }
+    };
+
+    fetchImage();
 
     return () => { cancelled = true; };
   }, [keyword, orientation]);
@@ -134,15 +163,19 @@ function HeroVariant({ colors, seed = 1 }: Pick<Props, "colors" | "seed">) {
 function ProductVariant({ colors, seed = 1 }: Pick<Props, "colors" | "seed">) {
   const rng = seededRandom(seed);
   const angle = 135 + rng() * 40;
-  const stripPos = 60 + rng() * 25;
+  const stripPos = 40 + rng() * 25;
   return (
     <>
-      <div className="absolute inset-0" style={{ background: `linear-gradient(${angle}deg, ${colors.surface} 0%, ${alpha(colors.primary, 0.06)} 50%, ${colors.surface} 100%)` }} />
+      <div className="absolute inset-0" style={{ background: `linear-gradient(${angle}deg, ${colors.surface} 0%, ${alpha(colors.primary, 0.15)} 50%, ${colors.surface} 100%)` }} />
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute w-[200%] h-[1px] origin-center" style={{ top: `${stripPos}%`, left: "-50%", backgroundColor: alpha(colors.primary, 0.15), transform: `rotate(${-15 + rng() * 10}deg)` }} />
+        {/* Thicker strip */}
+        <div className="absolute w-[200%] h-[2px] origin-center" style={{ top: `${stripPos}%`, left: "-50%", backgroundColor: alpha(colors.primary, 0.3), transform: `rotate(${-15 + rng() * 10}deg)` }} />
+        {/* Added a subtle large glowing orb */}
+        <div className="absolute w-1/2 h-1/2 rounded-full blur-[60px] opacity-20" style={{ backgroundColor: colors.accent, left: `${rng() * 50}%`, top: `${rng() * 50}%` }} />
       </div>
-      <div className="absolute bottom-0 right-0 w-1/3 h-1/4" style={{ background: `linear-gradient(135deg, transparent 0%, ${alpha(colors.primary, 0.08)} 100%)` }} />
-      <div className="absolute rounded-full border" style={{ width: "30%", aspectRatio: "1", left: `${15 + rng() * 20}%`, top: `${20 + rng() * 30}%`, borderColor: alpha(colors.accent, 0.12) }} />
+      <div className="absolute bottom-0 right-0 w-1/3 h-1/4" style={{ background: `linear-gradient(135deg, transparent 0%, ${alpha(colors.primary, 0.2)} 100%)` }} />
+      {/* Thicker circle border */}
+      <div className="absolute rounded-full border-2" style={{ width: "35%", aspectRatio: "1", left: `${15 + rng() * 20}%`, top: `${20 + rng() * 30}%`, borderColor: alpha(colors.accent, 0.25) }} />
       <NoiseSVG />
     </>
   );
@@ -267,7 +300,7 @@ export default function GenerativePlaceholder({
           <VariantComponent colors={colors} seed={stableSeed} />
 
           {/* Layer 2: Pexels photo (progressive enhancement, fades in when loaded) */}
-          {keyword && <PexelsOverlay keyword={keyword} orientation={orientation} />}
+          <PexelsOverlay keyword={keyword} variant={variant} orientation={orientation} seed={seed} />
 
           {/* Layer 3: Content overlay */}
           {children && <div className="relative z-10">{children}</div>}

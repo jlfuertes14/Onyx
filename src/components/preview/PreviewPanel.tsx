@@ -1,19 +1,54 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Share2, Bookmark, Check } from "lucide-react";
 import { useThemeStore } from "@/lib/theme/store";
+import { compressTheme } from "@/lib/theme/compression";
 import ThemeShowcase from "./ThemeShowcase";
+import CodeViewer from "./CodeViewer";
 
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
+type Tab = "preview" | "code";
+
 export default function PreviewPanel() {
-  const { theme, isForging } = useThemeStore();
+  const { theme, isForging, savedThemes, saveThemeToVault, deleteThemeFromVault } = useThemeStore();
+  const [activeTab, setActiveTab] = useState<Tab>("preview");
+  const [shareCopied, setShareCopied] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+
+  const isSaved = theme ? savedThemes.some((t) => t.name === theme.name) : false;
+
+  const handleShare = async () => {
+    if (!theme || isSharing) return;
+    setIsSharing(true);
+    try {
+      const compressed = await compressTheme(theme);
+      const url = `${window.location.origin}${window.location.pathname}?theme=${compressed}`;
+      await navigator.clipboard.writeText(url);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2000);
+    } catch (e) {
+      console.error("Failed to share design:", e);
+    } finally {
+      setIsSharing(false);
+    }
+  };
+
+  const handleSave = () => {
+    if (!theme) return;
+    if (isSaved) {
+      deleteThemeFromVault(theme.name);
+    } else {
+      saveThemeToVault(theme);
+    }
+  };
 
   return (
-    <div className="flex-1 h-screen overflow-hidden relative bg-[#0c0c0c] isolate" style={{ contain: "strict" }}>
+    <div className="flex-1 h-screen overflow-hidden relative bg-[#0c0c0c] isolate">
       {/* Browser chrome bar */}
-      <div className="absolute top-0 left-0 right-0 z-10 h-10 bg-[#0a0a0a]/90 backdrop-blur-sm border-b border-white/[0.04] flex items-center px-4 gap-3">
+      <div className="absolute top-0 left-0 right-0 z-20 h-10 bg-[#0a0a0a]/90 backdrop-blur-sm border-b border-white/[0.04] flex items-center px-4 gap-3">
         <div className="flex gap-1.5">
           <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
           <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
@@ -24,11 +59,63 @@ export default function PreviewPanel() {
             {theme ? `preview.onyx.app — ${theme.name}` : "preview.onyx.app — Awaiting forge..."}
           </span>
         </div>
-        <span className="text-[9px] font-mono text-white/15 tracking-widest uppercase">Live</span>
+        
+        {theme && (
+          <div className="flex items-center gap-2 relative z-50">
+            {/* Share Button */}
+            <button
+              onClick={handleShare}
+              disabled={isSharing}
+              className="flex items-center gap-1.5 px-3 py-1 bg-white/5 hover:bg-white/10 active:bg-white/15 text-white/70 hover:text-white rounded text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer select-none"
+              title="Share design link"
+            >
+              {shareCopied ? (
+                <>
+                  <Check size={10} className="text-emerald-400" />
+                  <span className="text-emerald-400">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Share2 size={10} />
+                  <span>Share</span>
+                </>
+              )}
+            </button>
+
+            {/* Save Button */}
+            <button
+              onClick={handleSave}
+              className="flex items-center gap-1.5 px-3 py-1 bg-white/5 hover:bg-white/10 active:bg-white/15 text-white/70 hover:text-white rounded text-[10px] font-bold uppercase tracking-wider transition-all cursor-pointer select-none"
+              title={isSaved ? "Remove from Vault" : "Save to Vault"}
+            >
+              <Bookmark 
+                size={10} 
+                className={isSaved ? "fill-white text-white" : ""} 
+              />
+              <span>{isSaved ? "Saved" : "Save"}</span>
+            </button>
+
+            {/* Tab switch */}
+            <div className="flex bg-white/5 rounded-md p-0.5">
+              <button 
+                onClick={() => setActiveTab("preview")}
+                className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer select-none ${activeTab === "preview" ? "bg-white text-black" : "text-white/50 hover:text-white"}`}
+              >
+                Preview
+              </button>
+              <button 
+                onClick={() => setActiveTab("code")}
+                className={`px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer select-none ${activeTab === "code" ? "bg-white text-black" : "text-white/50 hover:text-white"}`}
+              >
+                Code
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Preview area */}
-      <div className="absolute inset-0 top-10 overflow-y-auto">
+      <div className="absolute inset-0 top-10 overflow-y-auto" style={{ transform: "translateZ(0)" }}>
         <AnimatePresence mode="wait">
           {isForging && (
             <motion.div
@@ -90,9 +177,9 @@ export default function PreviewPanel() {
             </motion.div>
           )}
 
-          {!isForging && theme && (
+          {!isForging && theme && activeTab === "preview" && (
             <motion.div
-              key={theme.name}
+              key="preview-tab"
               initial={{ opacity: 0, scale: 0.99 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.99 }}
@@ -100,6 +187,19 @@ export default function PreviewPanel() {
               className="min-h-[calc(100vh-40px)]"
             >
               <ThemeShowcase />
+            </motion.div>
+          )}
+
+          {!isForging && theme && activeTab === "code" && (
+            <motion.div
+              key="code-tab"
+              initial={{ opacity: 0, scale: 0.99 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.99 }}
+              transition={{ duration: 0.5, ease: EASE_OUT }}
+              className="h-full min-h-[calc(100vh-40px)]"
+            >
+              <CodeViewer />
             </motion.div>
           )}
         </AnimatePresence>

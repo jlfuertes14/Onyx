@@ -93,7 +93,7 @@ export default function ProductLaunchTemplate({ theme }: Props) {
                 <p className="mt-2 text-sm leading-relaxed" style={{ color: alpha(c.foreground, 0.5) }}>{f.description}</p>
               </div>
               <div className="flex-1 overflow-hidden" style={{ borderRadius: r, aspectRatio: "16/10", backgroundColor: c.surface, border: `1px solid ${c.border}` }}>
-                <GenerativePlaceholder colors={c} variant="abstract" seed={i * 37 + 11} keyword={theme.content.imageKeywords?.products?.[i]}
+                <GenerativePlaceholder colors={c} variant="abstract" seed={i * 37 + 11} keyword={theme.content.imageKeywords?.products?.[i] || f.title}
                   className="w-full h-full" />
               </div>
             </motion.div>

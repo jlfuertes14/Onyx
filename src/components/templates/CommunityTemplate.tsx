@@ -35,8 +35,8 @@ export default function CommunityTemplate({ theme }: Props) {
       </motion.nav>
 
       {/* ── HERO ───────────────────────────────────────────────────────── */}
-      <section className="px-8 py-24 md:py-32 text-center">
-        <div className="max-w-3xl mx-auto">
+      <section className="px-8 py-24 md:py-32 text-left">
+        <div className="max-w-3xl">
           <motion.span initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease }}
             className="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[0.2em] uppercase px-3 py-1.5 mb-6 rounded-full border"
             style={{ color: c.primary, borderColor: c.border, backgroundColor: alpha(c.primary, 0.06) }}>
@@ -48,9 +48,9 @@ export default function CommunityTemplate({ theme }: Props) {
             {theme.content.hero.headline}
           </motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: dur, ease, delay: stagger(2) }}
-            className="mt-5 text-base leading-relaxed max-w-xl mx-auto" style={{ color: alpha(c.foreground, 0.55) }}>{theme.content.hero.subheadline}</motion.p>
+            className="mt-5 text-base leading-relaxed max-w-xl" style={{ color: alpha(c.foreground, 0.55) }}>{theme.content.hero.subheadline}</motion.p>
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease, delay: stagger(3) }}
-            className="mt-8 flex items-center justify-center gap-3">
+            className="mt-8 flex items-center justify-start gap-3">
             <button className="h-12 px-8 text-sm font-bold transition-all active:scale-[0.97]" style={{ backgroundColor: c.primary, color: c.background, borderRadius: r }}>
               {theme.content.hero.cta1}
             </button>

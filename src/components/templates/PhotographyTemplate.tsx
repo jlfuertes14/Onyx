@@ -41,7 +41,7 @@ export default function PhotographyTemplate({ theme }: Props) {
       >
         <GenerativePlaceholder colors={c} variant="hero" seed={17} keyword={theme.content.imageKeywords?.hero} className="absolute inset-0" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(to top, ${c.background} 0%, transparent 40%)` }} />
-        <div className="absolute bottom-0 left-0 w-full p-8 md:p-12">
+        <div className="absolute z-10 bottom-0 left-0 w-full p-8 md:p-12">
           <motion.h1 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: dur, ease, delay: stagger(1) }}
             className="font-black tracking-tighter leading-[0.92]"
             style={{ fontFamily: theme.typography.headingFont, fontSize: "clamp(2rem, 5vw, 4rem)", color: c.foreground }}>
@@ -71,7 +71,7 @@ export default function PhotographyTemplate({ theme }: Props) {
                   colors={c}
                   variant={i % 2 === 0 ? "portrait" : "landscape"}
                   seed={i * 19 + 3}
-                  keyword={theme.content.imageKeywords?.products?.[i]}
+                  keyword={theme.content.imageKeywords?.products?.[i] || work.title}
                   className="w-full h-full group-hover:scale-[1.03] transition-transform duration-700"
                 />
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4"
